@@ -215,7 +215,12 @@
   </div>
   <div class="steptext" id="simText"></div>
   <div class="donebtn" id="simDone">Mark done ✓</div>
-  <div class="ghostbtn" id="simNext">Next exercise ›</div>
+  <div style="display:flex;gap:10px;margin-top:10px;align-items:stretch">
+    <div class="ghostbtn" id="simPrev" style="flex:1;margin-top:0">‹ Back</div>
+    <div id="simStepPos" style="align-self:center;font-size:13px;color:#93a9bf;font-weight:700;white-space:nowrap">Exercise 1 of 4</div>
+    <div class="ghostbtn" id="simNext" style="flex:1;margin-top:0">Next ›</div>
+  </div>
+  <div class="disc" style="text-align:center;margin-top:10px">Watch the move loop here as long as you like — Thera waits. Tap Next when you're ready.</div>
 </section>
 
 <!-- LOG -->
@@ -405,6 +410,9 @@ function simLoop(ts){
 function openSim(idx){
   var e=EXERCISES[idx]; sim.ex=e; sim.idx=idx; sim.t=0; sim.reps=0; sim.playing=true; sim.lastTs=0;
   $('simTitle').textContent=e.name;
+  $('simStepPos').textContent='Exercise '+(idx+1)+' of '+EXERCISES.length;
+  $('simPrev').textContent= idx===0 ? '‹ Plan' : '‹ Back';
+  $('simNext').textContent= idx===EXERCISES.length-1 ? 'Finish ›' : 'Next ›';
   $('lyrA').src=e.stateA; $('lyrB').src=e.stateB; $('lyrB').style.opacity=0;
   $('simGlow').setAttribute('style', e.glow);
   $('simText').textContent=e.text;
@@ -436,7 +444,14 @@ $('simDone').addEventListener('click',function(){
   if(allDone){ $('checkinCard').style.display='block'; show('scr-log'); }
   else show('scr-plan');
 });
-$('simNext').addEventListener('click',function(){ openSim((sim.idx+1)%EXERCISES.length); });
+$('simNext').addEventListener('click',function(){
+  if(sim.idx<EXERCISES.length-1) openSim(sim.idx+1);
+  else { sim.playing=false; cancelAnimationFrame(sim.raf); show('scr-plan'); }
+});
+$('simPrev').addEventListener('click',function(){
+  if(sim.idx>0) openSim(sim.idx-1);
+  else { sim.playing=false; cancelAnimationFrame(sim.raf); show('scr-plan'); }
+});
 
 /* ---------------- log / check-in ---------------- */
 $('afterRange').addEventListener('input',function(){ $('afterPain').textContent=this.value; });
